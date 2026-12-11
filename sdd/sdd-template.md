@@ -244,9 +244,9 @@ MVC-подобное разделение JavaFX-представления и �
 - **Требования:** REQ-FUNC-001…006, 008, 009, SYS-CMP-01…03, REQ-REL-001.
 - **Решение:** ADR-005.
 
-![Запуск приложения](diagrams/activity diagram/act-01-startup.png)
+![Запуск приложения](diagrams/activity_diagram/act-01-startup.png)
 
-![Просмотр каталога, страница игры и действия](diagrams/activity diagram/act-02-browse-and-rate.png)
+![Просмотр каталога, страница игры и действия](diagrams/activity_diagram/act-02-browse-and-rate.png)
 
 ![Сравнение игр](diagrams/activity diagram/act-03-compare.png)
 
@@ -256,9 +256,9 @@ MVC-подобное разделение JavaFX-представления и �
 - **Требования:** REQ-FUNC-001, 007, REQ-SEC-002, REQ-REL-001.
 - **Решение:** ADR-005.
 
-![Состояния сессии](diagrams/state diagram/st-01-session.png)
+![Состояния сессии](diagrams/state_diagram/st-01-session.png)
 
-![Состояния экрана каталога](diagrams/state diagram/st-02-catalog-screen.png)
+![Состояния экрана каталога](diagrams/state_diagram/st-02-catalog-screen.png)
 
 ### DV-12 — Диаграммы последовательности
 - **Viewpoint:** Interaction / Concurrency.
@@ -266,13 +266,13 @@ MVC-подобное разделение JavaFX-представления и �
 - **Требования:** REQ-FUNC-005, 007, SYS-CMP-01…03, REQ-SEC-001, 002, REQ-PERF-001, REQ-REL-001, REQ-OBS-001.
 - **Решения:** ADR-001, ADR-002, ADR-003, ADR-004, ADR-005.
 
-![Вход в систему](diagrams/sequence diagram/sq-01-login.png)
+![Вход в систему](diagrams/sequence_diagram/sq-01-login.png)
 
-![Оценка игры](diagrams/sequence diagram/sq-02-rate-game.png)
+![Оценка игры](diagrams/sequence_diagram/sq-02-rate-game.png)
 
-![Сравнение игр](diagrams/sequence diagram/sq-03-compare.png)
+![Сравнение игр](diagrams/sequence_diagram/sq-03-compare.png)
 
-![Обработка ошибки БД](diagrams/sequence diagram/sq-04-handle-db-error.png)
+![Обработка ошибки БД](diagrams/sequence_diagram/sq-04-handle-db-error.png)
 
 ## 4. Решения
 
