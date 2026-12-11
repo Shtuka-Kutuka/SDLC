@@ -1,0 +1,69 @@
+@startuml sq-01-login
+title sd login (UC-02): вход в систему
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam sequenceMessageAlign left
+skinparam noteBackgroundColor #FFFBE6
+
+participant ":LoginController" as LC <<controller>>
+participant ":UserService" as US <<service>>
+participant ":PasswordHasher" as PH <<security>>
+participant ":UserRepository" as UR <<repository>>
+participant ":SessionContext" as SC <<session>>
+
+[-> LC : onLoginClicked(login, password)
+activate LC
+LC -> LC : validateInput()
+create participant "LoginTask" as LT <<javafx.concurrent.Task>>
+LC -> LT : <<create>>
+LC ->> LT : execute()
+deactivate LC
+
+activate LT
+LT -> US : login(login, password)
+activate US
+US -> UR : findByLogin(login)
+activate UR
+alt БД недоступна
+  UR --> US : <<exception>> DataAccessException
+  ref over LT, UR : HandleDbError
+else ответ получен
+  UR --> US : Optional<User>
+end
+deactivate UR
+
+alt пользователь найден
+  US -> PH : verify(password, phcHash)
+  activate PH
+  PH --> US : matches
+  deactivate PH
+  alt пароль верен
+    opt параметры хеша устарели
+      US -> PH : hash(password)
+      PH --> US : newPhcHash
+      US -> UR : updatePasswordHash(userId, newPhcHash)
+    end
+    US --> LT : AuthenticatedUser(userId, role)
+  else пароль неверен
+    US --> LT : <<exception>> AuthenticationException
+  end
+else пользователь не найден
+  US --> LT : <<exception>> AuthenticationException
+  note right
+    Одинаковое сообщение для «нет пользователя»
+    и «неверный пароль»
+  end note
+end
+deactivate US
+
+alt вход выполнен
+  LT ->> LC : Platform.runLater(onLoggedIn(user))
+  activate LC
+  LC -> SC : open(userId, role)
+  LC -> LC : showPersonalFeatures(role)
+  deactivate LC
+else ошибка аутентификации
+  LT ->> LC : Platform.runLater(showError("Неверный логин или пароль"))
+end
+destroy LT
+@enduml

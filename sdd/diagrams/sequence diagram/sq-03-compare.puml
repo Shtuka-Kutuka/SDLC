@@ -1,0 +1,46 @@
+@startuml sq-03-compare
+title sd compare_games (UC-09): сравнение игр
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam sequenceMessageAlign left
+skinparam noteBackgroundColor #FFFBE6
+
+participant ":ComparisonController" as C <<controller>>
+participant ":ComparisonService" as CS <<service>>
+participant ":GameRepository" as GR <<repository>>
+
+[-> C : onCompareClicked(selectedGameIds)
+activate C
+create participant "CompareTask" as T <<javafx.concurrent.Task>>
+C -> T : <<create>>
+C ->> T : execute()
+deactivate C
+
+activate T
+T -> CS : compare(gameIds)
+activate CS
+CS -> CS : validateCount(2..3)
+alt выбрано менее 2 или более 3 игр
+  CS --> T : <<exception>> ValidationException
+  T ->> C : Platform.runLater(showError("Выберите от 2 до 3 игр"))
+else количество допустимо
+  CS -> GR : findDetailsByIds(gameIds)
+  activate GR
+  alt БД недоступна
+    GR --> CS : <<exception>> DataAccessException
+    ref over T, GR : HandleDbError
+  else данные получены
+    GR --> CS : List<GameDetails>
+    deactivate GR
+    CS -> CS : fillMissing("нет данных")
+    CS -> CS : markDifferences()
+    CS --> T : ComparisonResult
+    T ->> C : Platform.runLater(renderTable(result))
+    activate C
+    C -> C : highlightDifferentCells()
+    deactivate C
+  end
+end
+deactivate CS
+destroy T
+@enduml

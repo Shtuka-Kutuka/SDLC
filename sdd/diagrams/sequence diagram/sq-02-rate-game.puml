@@ -1,0 +1,70 @@
+@startuml sq-02-rate-game
+title sd rate_game (UC-10, UC-17): оценка игры
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam sequenceMessageAlign left
+skinparam noteBackgroundColor #FFB3B3
+skinparam noteBorderColor #CC0000
+skinparam noteFontColor #990000
+
+participant ":RatingController" as C <<controller>>
+participant ":RatingService" as RS <<service>>
+participant ":AuthorizationService" as AS <<security>>
+participant ":GameRepository" as GR <<repository>>
+participant ":RatingRepository" as RR <<repository>>
+
+[-> C : onScoreSelected(gameId, score)
+note left #FFB3B3 : gate
+activate C
+create participant "RateTask" as T <<javafx.concurrent.Task>>
+C -> T : <<create>>
+note right #FFB3B3 : сообщение создания объекта
+C ->> T : execute()
+note right #FFB3B3 : асинхронное сообщение:\nUI-поток не блокируется
+deactivate C
+
+activate T
+T -> RS : rate(session, gameId, score)
+note right #FFB3B3 : синхронное сообщение
+activate RS
+RS -> AS : requireAuthenticated(session)
+note right #FFB3B3 : включаемый прецедент UC-16
+activate AS
+AS --> RS : userId
+note right #FFB3B3 : возвращаемое сообщение
+deactivate AS
+
+RS -> RS : validateScore(score) [1..10]
+RS -> GR : exists(gameId)
+activate GR
+GR --> RS : true
+deactivate GR
+
+alt успех
+  RS -> RR : saveOrUpdate(userId, gameId, score)
+  note right #FFB3B3 : UC-17 (extend): если оценка уже есть,\nзапись обновляется (ON CONFLICT DO UPDATE)
+  activate RR
+  RR --> RS : saved
+  RS -> RR : summary(gameId)
+  RR --> RS : RatingSummary(avg, count)
+  deactivate RR
+else ошибка БД (DataAccessException)
+  ref over T, RR : HandleDbError
+  note right #FFB3B3 : использование взаимодействия (ref)
+end
+RS --> T : RatingSummary или исключение
+note over T, RS #FFB3B3 : ограничение длительности: {≤ 3 с} (REQ-PERF-001)
+deactivate RS
+
+T ->> C : Platform.runLater(renderRating(summary))
+activate C
+C -> C : updateRatingLabel()
+deactivate C
+destroy T
+note right #FFB3B3 : событие уничтожения
+
+legend bottom
+  Исключения при проверке: AuthorizationException (нет сессии) и ValidationException (оценка вне 1–10)
+  возвращаются в RateTask, который показывает сообщение пользователю. Сохранение при этом не выполняется.
+endlegend
+@enduml

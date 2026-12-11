@@ -1,0 +1,32 @@
+@startuml st-02-catalog-screen
+title Диаграмма состояний: экран каталога (DV-08)
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam noteBackgroundColor #FFFBE6
+
+[*] --> Loading : открыть каталог
+
+state Loading : entry / запрос страницы GameSummary\nвне JavaFX Application Thread
+state Loaded : Список игр (до 20 на страницу)
+state Empty : «Игры не найдены» или «Каталог пуст»
+state Error : entry / запись в журнал\nБезопасное сообщение об ошибке БД
+state resultCheck <<choice>>
+
+Loading --> resultCheck : данные получены
+resultCheck --> Loaded : [найдена ≥ 1 игра]
+resultCheck --> Empty : [найдено 0 игр]
+Loading --> Error : ошибка БД
+
+Loaded --> Loading : изменены поиск, фильтры,\nсортировка или страница
+Empty --> Loading : изменены поиск или фильтры /\nсброс критериев
+Error --> Loading : «Повторить»
+
+Loaded --> [*] : открыта страница игры
+Empty --> [*] : переход в другой раздел
+Error --> [*] : переход в другой раздел
+
+note right of Error
+  Приложение не завершается аварийно
+  (REQ-REL-001, NFR-05)
+end note
+@enduml

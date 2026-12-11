@@ -1,0 +1,37 @@
+@startuml st-01-session
+title Диаграмма состояний: сессия пользователя (SDD 2.2.11)
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam noteBackgroundColor #FFFBE6
+
+[*] --> Guest : запуск приложения
+
+state Guest {
+  Guest : Персональные функции недоступны.
+  Guest : Доступны каталог, поиск, сравнение, регистрация, вход.
+  Guest : --
+  Guest : register [данные корректны] / создать пользователя с ролью USER
+  Guest : login [неверные данные] / показать ошибку, состояние не меняется
+  Guest : login [БД недоступна] / безопасное сообщение, запись в журнал
+}
+
+state Authenticated {
+  state "USER" as USER
+  USER : Оценки, отзывы, избранное, коллекции
+  state "ADMIN" as ADMIN
+  ADMIN : Возможности USER + управление карточками игр
+}
+state roleCheck <<choice>>
+
+Guest --> roleCheck : login(логин, пароль)\n[данные верны, БД доступна]
+roleCheck --> USER : [роль = USER]
+roleCheck --> ADMIN : [роль = ADMIN]
+
+Authenticated --> Guest : logout
+
+note right of Authenticated
+  Роль ADMIN появляется только при первом запуске
+  (AdminBootstrap). Регистрация через интерфейс
+  всегда создаёт роль USER.
+end note
+@enduml

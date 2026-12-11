@@ -1,0 +1,30 @@
+@startuml sq-04-handle-db-error
+title sd HandleDbError: обработка ошибки доступа к БД (REQ-REL-001, REQ-OBS-001)
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam sequenceMessageAlign left
+skinparam noteBackgroundColor #FFFBE6
+
+participant ":Repository" as R <<repository>>
+participant ":Logger" as L <<logging>>
+participant ":Service" as S <<service>>
+participant "Task" as T <<javafx.concurrent.Task>>
+participant ":Controller" as C <<controller>>
+
+activate R
+R -> R : catch SQLException
+R -> L : error(component, errorType, message)
+note right : Без паролей, хешей\nи иных секретов
+R --> S : <<exception>> DataAccessException
+deactivate R
+activate S
+S --> T : <<exception>> DataAccessException (без изменений)
+deactivate S
+activate T
+T ->> C : Platform.runLater(showError("Нет связи с базой данных"))
+deactivate T
+activate C
+C -> C : showSafeMessage()
+note right : Приложение продолжает работу;\nпроверяется в тестах NFR-05
+deactivate C
+@enduml

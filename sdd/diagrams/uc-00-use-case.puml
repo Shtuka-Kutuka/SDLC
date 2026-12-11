@@ -1,0 +1,80 @@
+@startuml uc-00-use-case
+title Диаграмма вариантов использования GameShelf 0.1
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+}
+skinparam noteBackgroundColor #FFFBE6
+
+' ---------- Актёры (краткие описания: 1-2 строки) ----------
+' Гость - неавторизованный пользователь: просматривает каталог, ищет, сравнивает игры, регистрируется и входит.
+' Авторизованный пользователь - вошедший пользователь с ролью USER: оценивает игры, пишет отзывы, ведёт избранное и коллекции.
+' Администратор - вошедший пользователь с ролью ADMIN: поддерживает актуальность каталога игр.
+actor "Гость" as Guest
+actor "Авторизованный\nпользователь\n(роль USER)" as User
+actor "Администратор\n(роль ADMIN)" as Admin
+
+' ---------- Прецеденты (описания - в srs/use-cases.md) ----------
+rectangle "GameShelf (границы системы)" {
+  usecase "UC-01\nЗарегистрироваться" as UC01
+  usecase "UC-02\nВойти в систему" as UC02
+  usecase "UC-04\nПросмотреть каталог" as UC04
+  usecase "UC-05\nНайти игру по названию" as UC05
+  usecase "UC-06\nОтфильтровать каталог" as UC06
+  usecase "UC-07\nОтсортировать каталог" as UC07
+  usecase "UC-08\nПросмотреть страницу игры" as UC08
+  usecase "UC-09\nСравнить игры" as UC09
+
+  usecase "UC-03\nВыйти из системы" as UC03
+  usecase "UC-10\nОценить игру" as UC10
+  usecase "UC-17\nИзменить ранее\nвыставленную оценку" as UC17
+  usecase "UC-11\nОставить отзыв" as UC11
+  usecase "UC-12\nУправлять избранным" as UC12
+  usecase "UC-13\nУправлять личными\nколлекциями" as UC13
+
+  usecase "UC-14\nДобавить игру в каталог" as UC14
+  usecase "UC-15\nРедактировать\nкарточку игры" as UC15
+
+  usecase "UC-16\nПроверить авторизацию\nи роль" as UC16
+}
+
+' ---------- Обобщение актёров ----------
+User --|> Guest
+Admin --|> User
+
+' ---------- Коммуникации (актёр инициирует прецедент) ----------
+Guest --> UC01
+Guest --> UC02
+Guest --> UC04
+Guest --> UC05
+Guest --> UC06
+Guest --> UC07
+Guest --> UC08
+Guest --> UC09
+
+User --> UC03
+User --> UC10
+User --> UC11
+User --> UC12
+User --> UC13
+
+Admin --> UC14
+Admin --> UC15
+
+' ---------- include / extend ----------
+UC10 ..> UC16 : <<include>>
+UC11 ..> UC16 : <<include>>
+UC12 ..> UC16 : <<include>>
+UC13 ..> UC16 : <<include>>
+UC14 ..> UC16 : <<include>>
+UC15 ..> UC16 : <<include>>
+UC17 ..> UC10 : <<extend>>
+
+note right of UC17
+  Точка расширения UC-10: «оценка уже существует».
+  Условие: у пользователя есть оценка этой игры.
+end note
+@enduml
