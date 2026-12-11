@@ -4,12 +4,17 @@ skinparam shadowing false
 skinparam defaultFontName DejaVu Sans
 skinparam sequenceMessageAlign left
 skinparam noteBackgroundColor #FFFBE6
+hide footbox
+skinparam ArrowColor #000000
+skinparam SequenceLifeLineBorderColor #000000
+
+actor "Гость" as U
 
 participant ":ComparisonController" as C <<controller>>
 participant ":ComparisonService" as CS <<service>>
 participant ":GameRepository" as GR <<repository>>
 
-[-> C : onCompareClicked(selectedGameIds)
+U -> C : onCompareClicked(selectedGameIds)
 activate C
 create participant "CompareTask" as T <<javafx.concurrent.Task>>
 C -> T : <<create>>
@@ -42,5 +47,9 @@ else количество допустимо
   end
 end
 deactivate CS
+C --> U : таблица сравнения или сообщение об ошибке
+destroy C
+destroy CS
+destroy GR
 destroy T
 @enduml

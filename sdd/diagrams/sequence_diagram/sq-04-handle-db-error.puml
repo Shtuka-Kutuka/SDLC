@@ -4,12 +4,16 @@ skinparam shadowing false
 skinparam defaultFontName DejaVu Sans
 skinparam sequenceMessageAlign left
 skinparam noteBackgroundColor #FFFBE6
+hide footbox
+skinparam ArrowColor #000000
+skinparam SequenceLifeLineBorderColor #000000
 
+actor "Пользователь" as U
+participant ":Controller" as C <<controller>>
+participant "Task" as T <<javafx.concurrent.Task>>
+participant ":Service" as S <<service>>
 participant ":Repository" as R <<repository>>
 participant ":Logger" as L <<logging>>
-participant ":Service" as S <<service>>
-participant "Task" as T <<javafx.concurrent.Task>>
-participant ":Controller" as C <<controller>>
 
 activate R
 R -> R : catch SQLException
@@ -25,6 +29,13 @@ T ->> C : Platform.runLater(showError("Нет связи с базой данн�
 deactivate T
 activate C
 C -> C : showSafeMessage()
-note right : Приложение продолжает работу;\nпроверяется в тестах NFR-05
+C --> U : безопасное сообщение об ошибке
+note right of C : Приложение продолжает работу;\nпроверяется в тестах NFR-05
 deactivate C
+
+destroy C
+destroy T
+destroy S
+destroy R
+destroy L
 @enduml

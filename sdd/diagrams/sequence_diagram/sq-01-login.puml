@@ -4,6 +4,11 @@ skinparam shadowing false
 skinparam defaultFontName DejaVu Sans
 skinparam sequenceMessageAlign left
 skinparam noteBackgroundColor #FFFBE6
+hide footbox
+skinparam ArrowColor #000000
+skinparam SequenceLifeLineBorderColor #000000
+
+actor "Гость" as U
 
 participant ":LoginController" as LC <<controller>>
 participant ":UserService" as US <<service>>
@@ -11,7 +16,7 @@ participant ":PasswordHasher" as PH <<security>>
 participant ":UserRepository" as UR <<repository>>
 participant ":SessionContext" as SC <<session>>
 
-[-> LC : onLoginClicked(login, password)
+U -> LC : onLoginClicked(login, password)
 activate LC
 LC -> LC : validateInput()
 create participant "LoginTask" as LT <<javafx.concurrent.Task>>
@@ -65,5 +70,11 @@ alt вход выполнен
 else ошибка аутентификации
   LT ->> LC : Platform.runLater(showError("Неверный логин или пароль"))
 end
+LC --> U : результат входа (персональные функции или сообщение об ошибке)
+destroy LC
+destroy US
+destroy PH
+destroy UR
+destroy SC
 destroy LT
 @enduml

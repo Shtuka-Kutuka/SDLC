@@ -244,11 +244,11 @@ MVC-подобное разделение JavaFX-представления и �
 - **Требования:** REQ-FUNC-001…006, 008, 009, SYS-CMP-01…03, REQ-REL-001.
 - **Решение:** ADR-005.
 
-![Запуск приложения](diagrams/activity_diagram/act-01-startup.png)
+![Запуск приложения](diagrams/act-01-startup.png)
 
-![Просмотр каталога, страница игры и действия](diagrams/activity_diagram/act-02-browse-and-rate.png)
+![Просмотр каталога, страница игры и действия](diagrams/act-02-browse-and-rate.png)
 
-![Сравнение игр](diagrams/activity diagram/act-03-compare.png)
+![Сравнение игр](diagrams/act-03-compare.png)
 
 ### DV-11 — Диаграммы состояний
 - **Viewpoint:** State Dynamics.
@@ -256,23 +256,23 @@ MVC-подобное разделение JavaFX-представления и �
 - **Требования:** REQ-FUNC-001, 007, REQ-SEC-002, REQ-REL-001.
 - **Решение:** ADR-005.
 
-![Состояния сессии](diagrams/state_diagram/st-01-session.png)
+![Состояния сессии](diagrams/st-01-session.png)
 
-![Состояния экрана каталога](diagrams/state_diagram/st-02-catalog-screen.png)
+![Состояния экрана каталога](diagrams/st-02-catalog-screen.png)
 
 ### DV-12 — Диаграммы последовательности
 - **Viewpoint:** Interaction / Concurrency.
-- **Representation:** четыре диаграммы. Вход (`sq-01-login`): `LoginController` создаёт задачу, `UserService` ищет пользователя и проверяет хеш через `PasswordHasher`, при устаревших параметрах хеш пересчитывается, результат возвращается в JavaFX Application Thread. Оценка (`sq-02-rate-game`, с пояснениями к обозначениям): проверка авторизации (UC-16), валидация 1–10, `ON CONFLICT DO UPDATE` для UC-17, пересчёт рейтинга; использованы gate, синхронные и асинхронные сообщения, создание и уничтожение объекта, возвращаемые сообщения, `ref`. Сравнение (`sq-03-compare`): `ComparisonService` проверяет число игр, получает данные из `GameRepository`, формирует `ComparisonResult`. Общий фрагмент `HandleDbError` (`sq-04-handle-db-error`): преобразование `SQLException`, запись в журнал без секретов, безопасное сообщение. Вызовы идут по цепочке Controller → Service → Repository (ADR-001); длительные операции выполняются вне UI-потока (SDD 2.2.12). Имена контроллеров и задач ориентировочные и уточняются при реализации.
+- **Representation:** четыре диаграммы. Вход (`sq-01-login`): `LoginController` создаёт задачу, `UserService` ищет пользователя и проверяет хеш через `PasswordHasher`, при устаревших параметрах хеш пересчитывается, результат возвращается в JavaFX Application Thread. Оценка (`sq-02-rate-game`, с пояснениями к обозначениям): проверка авторизации (UC-16), валидация 1–10, `ON CONFLICT DO UPDATE` для UC-17, пересчёт рейтинга; использованы синхронные и асинхронные сообщения, создание и уничтожение объекта, возвращаемые сообщения, `ref`. На всех диаграммах первое сообщение отправляет актёр, а все линии жизни завершаются символом уничтожения. Сравнение (`sq-03-compare`): `ComparisonService` проверяет число игр, получает данные из `GameRepository`, формирует `ComparisonResult`. Общий фрагмент `HandleDbError` (`sq-04-handle-db-error`): преобразование `SQLException`, запись в журнал без секретов, безопасное сообщение. Вызовы идут по цепочке Controller → Service → Repository (ADR-001); длительные операции выполняются вне UI-потока (SDD 2.2.12). Имена контроллеров и задач ориентировочные и уточняются при реализации.
 - **Требования:** REQ-FUNC-005, 007, SYS-CMP-01…03, REQ-SEC-001, 002, REQ-PERF-001, REQ-REL-001, REQ-OBS-001.
 - **Решения:** ADR-001, ADR-002, ADR-003, ADR-004, ADR-005.
 
-![Вход в систему](diagrams/sequence_diagram/sq-01-login.png)
+![Вход в систему](diagrams/sq-01-login.png)
 
-![Оценка игры](diagrams/sequence_diagram/sq-02-rate-game.png)
+![Оценка игры](diagrams/sq-02-rate-game.png)
 
-![Сравнение игр](diagrams/sequence_diagram/sq-03-compare.png)
+![Сравнение игр](diagrams/sq-03-compare.png)
 
-![Обработка ошибки БД](diagrams/sequence_diagram/sq-04-handle-db-error.png)
+![Обработка ошибки БД](diagrams/sq-04-handle-db-error.png)
 
 ## 4. Решения
 

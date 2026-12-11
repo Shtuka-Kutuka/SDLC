@@ -6,6 +6,11 @@ skinparam sequenceMessageAlign left
 skinparam noteBackgroundColor #FFB3B3
 skinparam noteBorderColor #CC0000
 skinparam noteFontColor #990000
+hide footbox
+skinparam ArrowColor #000000
+skinparam SequenceLifeLineBorderColor #000000
+
+actor "Авторизованный\nпользователь" as U
 
 participant ":RatingController" as C <<controller>>
 participant ":RatingService" as RS <<service>>
@@ -13,8 +18,7 @@ participant ":AuthorizationService" as AS <<security>>
 participant ":GameRepository" as GR <<repository>>
 participant ":RatingRepository" as RR <<repository>>
 
-[-> C : onScoreSelected(gameId, score)
-note left #FFB3B3 : gate
+U -> C : onScoreSelected(gameId, score)
 activate C
 create participant "RateTask" as T <<javafx.concurrent.Task>>
 C -> T : <<create>>
@@ -60,6 +64,11 @@ T ->> C : Platform.runLater(renderRating(summary))
 activate C
 C -> C : updateRatingLabel()
 deactivate C
+destroy C
+destroy RS
+destroy AS
+destroy GR
+destroy RR
 destroy T
 note right #FFB3B3 : событие уничтожения
 
