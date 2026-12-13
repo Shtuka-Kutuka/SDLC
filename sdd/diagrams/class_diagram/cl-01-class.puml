@@ -51,6 +51,7 @@ package "domain" {
     -players: String
     -playTimeMinutes: int
     -minAge: int
+    -coverPath: String
   }
   class Rating {
     -score: int

@@ -8,6 +8,7 @@ node "Компьютер пользователя" <<device>> as PC {
     artifact "gameshelf-0.1.jar" as JAR
   }
   artifact "application.properties" as CFG
+  folder "covers/" as COV
 }
 
 node "Сервер БД (локально или в сети)" <<node>> as DBN {
@@ -21,7 +22,8 @@ component "Business Logic Layer" as C_BL
 component "Data Access Layer" as C_DL
 
 JAR --> DB : JDBC (TCP 5432)
-CFG ..> JAR : параметры подключения
+CFG ..> JAR : параметры подключения и путь к covers/
+JAR --> COV : File I/O (чтение обложек)
 
 JAR ..> C_PL : <<manifest>>
 JAR ..> C_BL : <<manifest>>
