@@ -1,0 +1,30 @@
+@startuml dp-01-deployment
+title Диаграмма развёртывания GameShelf (DV-15)
+
+skinparam shadowing false
+
+node "Компьютер пользователя" <<device>> as PC {
+  node "JVM" <<executionEnvironment>> as JVM {
+    artifact "gameshelf-0.1.jar" as JAR
+  }
+  artifact "application.properties" as CFG
+}
+
+node "Сервер БД (локально или в сети)" <<node>> as DBN {
+  node "PostgreSQL (порт 5432)" <<executionEnvironment>> as PGEE {
+    artifact "gameshelf_db" as DB
+  }
+}
+
+component "Presentation Layer" as C_PL
+component "Business Logic Layer" as C_BL
+component "Data Access Layer" as C_DL
+
+JAR --> DB : JDBC (TCP 5432)
+CFG ..> JAR : параметры подключения
+
+JAR ..> C_PL : <<manifest>>
+JAR ..> C_BL : <<manifest>>
+JAR ..> C_DL : <<manifest>>
+
+@enduml

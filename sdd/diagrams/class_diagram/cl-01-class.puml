@@ -1,0 +1,121 @@
+@startuml cl-01-class
+title Диаграмма классов GameShelf (DV-13)
+
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+hide empty members
+
+package "service" {
+  class UserService {
+    +register(login, password): User
+    +login(login, password): User
+  }
+  class AuthorizationService {
+    +requireRole(role: Role): void
+  }
+  class GameService
+  class RatingService {
+    +rate(gameId: long, score: int): void
+  }
+  class ReviewService
+  class CollectionService
+  class ComparisonService {
+    +compare(gameIds: List<Long>): ComparisonResult
+  }
+  class AdminService
+}
+
+package "security" {
+  class SessionContext
+  interface PasswordHasher {
+    +hash(password: String): String
+    +verify(password: String, hash: String): boolean
+  }
+  class Argon2idPasswordHasher
+}
+
+package "domain" {
+  enum Role {
+    USER
+    ADMIN
+  }
+  class User {
+    -login: String
+    -passwordHash: String
+    -role: Role
+  }
+  class Game {
+    -title: String
+    -genre: String
+    -players: String
+    -playTimeMinutes: int
+    -minAge: int
+  }
+  class Rating {
+    -score: int
+  }
+  class Review
+  class Favorite
+  class Collection
+  class CollectionGame
+  class ComparisonResult
+  class AppException
+  class ValidationException
+  class AccessDeniedException
+}
+
+package "data" {
+  interface UserRepository
+  interface GameRepository
+  interface RatingRepository
+  interface ReviewRepository
+  interface FavoriteRepository
+  interface CollectionRepository
+}
+
+' обобщение
+AppException <|-- ValidationException
+AppException <|-- AccessDeniedException
+
+' реализация
+PasswordHasher <|.. Argon2idPasswordHasher
+
+' композиция и агрегация
+Collection "1" *-- "0..*" CollectionGame
+ComparisonResult "1" o-- "2..3" Game
+
+' ассоциации предметной области
+User "1" -- "0..*" Rating
+Game "1" -- "0..*" Rating
+User "1" -- "0..*" Review
+Game "1" -- "0..*" Review
+User "1" -- "0..*" Favorite
+Game "1" -- "0..*" Favorite
+User "1" -- "0..*" Collection
+CollectionGame "0..*" --> "1" Game
+User --> Role
+
+' service -> security / data
+UserService --> UserRepository
+UserService --> PasswordHasher
+UserService --> SessionContext
+AuthorizationService --> SessionContext
+GameService --> GameRepository
+RatingService --> RatingRepository
+RatingService --> AuthorizationService
+ReviewService --> ReviewRepository
+ReviewService --> AuthorizationService
+CollectionService --> FavoriteRepository
+CollectionService --> CollectionRepository
+CollectionService --> AuthorizationService
+ComparisonService --> GameRepository
+AdminService --> GameRepository
+AdminService --> AuthorizationService
+
+' зависимости
+ComparisonService ..> ComparisonResult : <<create>>
+ComparisonService ..> ValidationException : <<throw>>
+AuthorizationService ..> AccessDeniedException : <<throw>>
+
+@enduml

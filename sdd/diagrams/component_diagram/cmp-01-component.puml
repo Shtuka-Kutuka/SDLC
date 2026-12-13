@@ -1,0 +1,29 @@
+@startuml cmp-01-component
+title Диаграмма компонентов GameShelf (DV-14)
+
+skinparam shadowing false
+skinparam componentStyle uml2
+
+database "PostgreSQL" as PG
+
+component "GameShelf (JavaFX desktop)" <<subsystem>> {
+  component "Presentation Layer" as PL
+  component "Business Logic Layer" as BL
+  component "Security" as SEC
+  component "Data Access Layer" as DL
+}
+
+() "Service API" as ISvc
+() "Security API" as ISec
+() "Repository API" as IRepo
+
+BL - ISvc
+SEC - ISec
+DL - IRepo
+
+PL ..> ISvc : требует
+BL ..> ISec : требует
+BL ..> IRepo : требует
+DL ..> PG : JDBC
+
+@enduml
